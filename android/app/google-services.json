@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "343282501268",
+    "project_id": "tea-rotina",
+    "storage_bucket": "tea-rotina.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:343282501268:android:3ed78eeb458b41cc1e5681",
+        "android_client_info": {
+          "package_name": "com.example.tea_rotina_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC9hsJSK9M9oK9uPkve514cbVdl6GR09o4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
