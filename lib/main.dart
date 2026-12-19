@@ -23,6 +23,7 @@ class TeaRotinaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Rotina TEA',
+      navigatorKey: NotificacaoService.navigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       home: const LoginScreen(),

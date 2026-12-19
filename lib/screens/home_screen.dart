@@ -1,15 +1,23 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/estudante_service.dart';
+import '../services/notificacao_service.dart';
 import '../services/tarefa_service.dart';
 import '../services/token_storage.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/tarefa_card.dart';
+import 'configuracoes_notificacao_screen.dart';
 import 'login_screen.dart';
 import 'vincular_codigo_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    this.estudanteIdInicial,
+  });
+
+  final String? estudanteIdInicial;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -30,6 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _carregarEstudantes();
+    unawaited(NotificacaoService.sincronizarDispositivo());
   }
 
   Future<void> _carregarEstudantes() async {
@@ -52,12 +61,21 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
 
+      final idPreferido =
+          _estudanteSelecionado?['id']?.toString() ?? widget.estudanteIdInicial;
+      final selecionado = idPreferido != null
+          ? estudantes.firstWhere(
+              (e) => e['id']?.toString() == idPreferido,
+              orElse: () => estudantes.first,
+            )
+          : estudantes.first;
+
       setState(() {
         _estudantes = estudantes;
-        _estudanteSelecionado = estudantes.first;
+        _estudanteSelecionado = selecionado;
       });
 
-      await _carregarTarefas(estudantes.first['id']);
+      await _carregarTarefas(selecionado['id']);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -128,7 +146,16 @@ class _HomeScreenState extends State<HomeScreen> {
     await _carregarTarefas(estudante['id']);
   }
 
+  Future<void> _abrirConfiguracoesNotificacao() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const ConfiguracoesNotificacaoScreen(),
+      ),
+    );
+  }
+
   Future<void> _sair() async {
+    await NotificacaoService.desregistrarAoSair();
     await TokenStorage.apagarToken();
     if (mounted) {
       Navigator.of(context).pushAndRemoveUntil(
@@ -190,6 +217,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               }).toList(),
             ),
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            tooltip: 'Configurar avisos',
+            onPressed: _abrirConfiguracoesNotificacao,
+          ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
             tooltip: 'Atualizar tarefas',

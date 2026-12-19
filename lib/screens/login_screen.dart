@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../services/notificacao_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_primary_button.dart';
 import '../widgets/app_text_field.dart';
@@ -43,6 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _carregando = false);
 
     if (sucesso) {
+      unawaited(NotificacaoService.sincronizarDispositivo());
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => const HomeScreen()),
       );
